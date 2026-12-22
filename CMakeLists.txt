@@ -1,6 +1,14 @@
 cmake_minimum_required(VERSION 3.5...3.29)
 option(DUCKDB_WASM_EXTENSION "Whether compiling for Wasm target" OFF)
 
+if(APPLE)
+    set(PLATFORM "apple")
+elseif(UNIX)
+    set(PLATFORM "linux")
+else()
+    set(PLATFORM "win32")
+endif()
+
 ###
 # Configuration
 ###
@@ -29,9 +37,29 @@ endif()
 project(${EXTENSION_NAME} LANGUAGES C)
 
 # Create Extension library
-set(DGGAL_DIR "/projects/dggal")
-set(EC_DIR "/projects/eC")
-set(ECSQLITE_DIR "/projects/sqlite")
+if(NOT DEFINED DGGAL_DIR)
+    if(DEFINED ENV{DGGAL_DIR})
+        file(TO_CMAKE_PATH "$ENV{DGGAL_DIR}" DGGAL_DIR)
+    else()
+        set(DGGAL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../dggal")
+    endif()
+endif()
+
+if(NOT DEFINED EC_DIR)
+    if(DEFINED ENV{EC_DIR})
+        file(TO_CMAKE_PATH "$ENV{EC_DIR}" EC_DIR)
+    else()
+        set(EC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../eC")
+    endif()
+endif()
+
+if(NOT DEFINED ECSQLITE_DIR)
+    if(DEFINED ENV{ECSQLITE_DIR})
+        file(TO_CMAKE_PATH "$ENV{ECSQLITE_DIR}" ECSQLITE_DIR)
+    else()
+        set(ECSQLITE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../sqlite")
+    endif()
+endif()
 
 if(NOT EXTENSION_NAME STREQUAL "dggal_store")
    set(EXTENSION_SOURCES
@@ -91,6 +119,10 @@ if(NOT EXTENSION_NAME STREQUAL "dggal_store")
    set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -s")
    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -s")
 
+   if(WIN32)
+      set_target_properties(dggal PROPERTIES PREFIX "")
+   endif()
+
    target_compile_options(${EXTENSION_NAME} PRIVATE -std=gnu11 -fno-strict-aliasing -fpic -DEC_STATIC)
 
    # Include own headers
@@ -105,13 +137,20 @@ if(NOT EXTENSION_NAME STREQUAL "dggal_store")
    )
 
    target_link_libraries(${EXTENSION_NAME} PRIVATE
-           ${DGGAL_DIR}/obj/linux/lib/libdggalStatic.a
-           ${EC_DIR}/obj/linux/lib/libecrtStatic.a
-           ${EC_DIR}/deps/zlib/obj/release.linux/libz.a
+           ${DGGAL_DIR}/obj/${PLATFORM}/lib/libdggalStatic.a
+           ${EC_DIR}/obj/${PLATFORM}/lib/libecrtStatic.a
+           ${EC_DIR}/deps/zlib/obj/release.${PLATFORM}/libz.a
            m
            dl
            pthread
    )
+
+   if(WIN32)
+      target_link_libraries(dggal PRIVATE
+          winmm
+          mpr
+      )
+   endif()
 
 else()
    # dggal_store extension target
@@ -133,6 +172,10 @@ else()
     set(VISIBILITY_INLINES_HIDDEN ON)
     set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -s")
 
+    if(WIN32)
+        set_target_properties(dggal_store PROPERTIES PREFIX "")
+    endif()
+
     target_compile_options(dggal_store PRIVATE -std=gnu11 -fno-strict-aliasing -fpic -DEC_STATIC)
 
     target_include_directories(dggal_store PRIVATE
@@ -143,16 +186,22 @@ else()
     )
 
     target_link_libraries(dggal_store PRIVATE
-        ${DGGAL_DIR}/dggsStore/obj/static.linux.eC-core/libdggsStore.a
-        ${ECSQLITE_DIR}/obj/linux/lib/libeCSQLiteStatic.a
-        ${DGGAL_DIR}/obj/linux/lib/libdggalStatic.a
-        # ${EC_DIR}/obj/linux/lib/libecrtStatic.a
-        ${EC_DIR}/ecrt/obj/static.linux.eC-core/libecrtStatic.a
-        ${EC_DIR}/deps/zlib/obj/release.linux/libz.a
+        ${DGGAL_DIR}/dggsStore/obj/static.${PLATFORM}/libdggsStore.a
+        ${DGGAL_DIR}/obj/${PLATFORM}/lib/libdggalStatic.a
+        ${ECSQLITE_DIR}/obj/${PLATFORM}/lib/libeCSQLiteStatic.a
+        ${EC_DIR}/obj/${PLATFORM}/lib/libecrtStatic.a
+        ${EC_DIR}/deps/zlib/obj/release.${PLATFORM}/libz.a
         m
         dl
         pthread
     )
+
+    if(WIN32)
+       target_link_libraries(dggal_store PRIVATE
+           winmm
+           mpr
+       )
+    endif()
 
     if(UNIX AND NOT APPLE)
         target_link_options(dggal_store PRIVATE "-Wl,--exclude-libs,ALL")

@@ -11,24 +11,25 @@ This repository is currently organized as two extensions:
 
 Dependencies:
 
-- The eC compiler and runtime library: https://github.com/ecere/eC (and C bindings)
+- The [eC](https://ec-lang.org) compiler and runtime library: https://github.com/ecere/eC (and C bindings)
 
-- The Discrete Global Grid Abstraction Library: https://github.com/ecere/dggal (and C bindings)
+- The [Discrete Global Grid Abstraction Library](https://dggal.org): https://github.com/ecere/dggal (and C bindings)
 
-- The DGGS-UBJSON Data Store module and C bindings: https://github.com/ecere/dggal/tree/main/dggsStore
+Additional dependencies for `dggal_store`:
 
-NOTE: The script at https://raw.githubusercontent.com/ecere/dggal/refs/heads/main/fetchAndBuild.sh
-will set most of this up automatically. Better performance might be achieved by building the static library with
-`-DDISABLE_MEMMGR -DUSE_ATOMICS` (add to `CFLAGS` in `eC/ecrt/Makefile.static`).
+- The [DGGS-UBJSON](https://docs.ogc.org/is/21-038r1/21-038r1.html#rc_data-ubjson) Data Store module and C bindings: https://github.com/ecere/dggal/tree/main/dggsStore
 
-- The eC SQLite bindings: https://github.com/ecere/sqlite
+- The eC SQLite bindings (also embedding SQLite itself): https://github.com/ecere/sqlite
 
-All of these needs to be built statically.
+All of these need to be built statically.
 
-Edit or override the CMake variables `EC_DIR`, `DGGAL_DIR`, and `ECSQLITE_DIR` to point to the correct locations.
+The [fetchAndBuild.sh](fetchAndBuild.sh) and [fetchAndBuild.bat](fetchAndBuild.bat) scripts will fetch and build all these,
+pass the `DISABLE_MEMMGR=y USE_ATOMICS=y` ECFLAGS to the eC Runtime Library's `Makefile.static` to achieve better performance,
+set up the CMake variables `EC_DIR`, `DGGAL_DIR`, and `ECSQLITE_DIR` to point to the correct locations,
+and proceed to build the extensions automatically.
 
 You may also want to install DGGAL High Vibes (`pip install dgg-vibes`) for additonal tools working with
 [DGGS-UBJSON](https://docs.ogc.org/is/21-038r1/21-038r1.html#rc_data-ubjson) Data Stores (import/export/serve/fetch), some newer fixes are available from
 https://github.com/ecere/dggal/tree/main/high-vibes
 
-See also [OGC API - DGGS Demonstration Client](https://github.com/ecere/dggs-client.js).
+See also the [OGC API - DGGS Demonstration Client](https://github.com/ecere/dggs-client.js) demonstrating use of these extensions.

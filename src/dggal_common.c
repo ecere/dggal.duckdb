@@ -1,3 +1,12 @@
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define HINSTANCE HINSTANCE_
+#include <windows.h>
+#undef HINSTANCE
+#else
+#include <unistd.h>
+#endif
+
 #include <dggal.h>
 #include <string.h>
 #include "duckdb_extension.h"
@@ -8,10 +17,8 @@ Application g_app = null;
 Module g_mDGGAL = null;
 
 #ifdef _WIN32
-#include <windows.h>
 idx_t get_num_cpus(void) { SYSTEM_INFO si; GetSystemInfo(&si); return si.dwNumberOfProcessors > 0 ? si.dwNumberOfProcessors : 1; }
 #else
-#include <unistd.h>
 idx_t get_num_cpus(void) { long n = sysconf(_SC_NPROCESSORS_ONLN); return n > 0 ? (idx_t)n : 1; }
 #endif
 
