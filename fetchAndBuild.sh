@@ -47,15 +47,15 @@ echo ""
 echo "**************************************"
 echo "************* Building eC ************"
 echo "**************************************"
+echo Building zlib...
+cd "$BUILD_DIR/eC/deps/zlib"
+make -j4
+
 cd "$BUILD_DIR/eC"
 make -j4 DISABLE_MEMMGR=y USE_ATOMICS=y
 
 echo "Building eC C bindings..."
 cd bindings/c
-make -j4
-
-echo Building zlib...
-cd "$BUILD_DIR/eC/deps/zlib"
 make -j4
 
 echo ""

@@ -62,20 +62,18 @@ echo.
 echo **************************************
 echo ************* Building eC ************
 echo **************************************
-cd /d "%BUILD_DIR%\eC"
+echo Building zlib...
+cd /d "%BUILD_DIR%\eC\deps\zlib"
+mingw32-make -j4 V=1
 if errorlevel 1 goto :error
 
+echo Building eC...
+cd /d "%BUILD_DIR%\eC"
 mingw32-make V=1 GCC_FLAGS="-D_X86INTRIN_H_INCLUDED -D_IMMINTRIN_H_INCLUDED" DISABLE_MEMMGR=y USE_ATOMICS=y
 if errorlevel 1 goto :error
 
 echo Building eC C bindings...
 cd /d "%BUILD_DIR%\eC\bindings\c"
-if errorlevel 1 goto :error
-mingw32-make -j4 V=1
-if errorlevel 1 goto :error
-
-echo Building zlib...
-cd /d "%BUILD_DIR%\eC\deps\zlib"
 mingw32-make -j4 V=1
 if errorlevel 1 goto :error
 
