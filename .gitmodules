@@ -1,3 +1,12 @@
 [submodule "extension-ci-tools"]
 	path = extension-ci-tools
 	url = https://github.com/duckdb/extension-ci-tools.git
+[submodule "eC"]
+	path = eC
+	url = https://github.com/ecere/eC
+[submodule "dggal"]
+	path = dggal
+	url = https://github.com/ecere/dggal
+[submodule "sqlite"]
+	path = sqlite
+	url = https://github.com/ecere/sqlite
